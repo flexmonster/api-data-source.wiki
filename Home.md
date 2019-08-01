@@ -2,7 +2,7 @@ Flexmonster custom data source API is designed for summarized data retrieval fro
 
 This API will work for projects with their own data access layer, where filtering and aggregation are delegated to a server and Flexmonster receives ready-to-show data.
 
-- [Documentation](spec.md)
+- [Documentation](API-documentation)
 - [Sample Node.js server](#sample-nodejs-server)
 - [Quick guide to custom data source API implementation](guide.md)
 
