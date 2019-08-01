@@ -1,4 +1,3 @@
-- [Custom data source API documentation](#custom-data-source-api-documentation)
 - [1. Front-end specification](#1-front-end-specification)
   - [1.1. Flexmonster report configuration](#11-flexmonster-report-configuration)
 - [2. Back-end specification](#2-back-end-specification)
