@@ -4,7 +4,7 @@ This API will work for projects with their own data access layer, where filterin
 
 - [Documentation](API-documentation)
 - [Sample Node.js server](#sample-nodejs-server)
-- [Quick guide to custom data source API implementation](guide.md)
+- [Quick start guide to custom data source API implementation](Quick-start-guide)
 
 ## Sample Node.js server
 
