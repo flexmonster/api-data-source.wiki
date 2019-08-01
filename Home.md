@@ -1,3 +1,5 @@
+## Flexmonster custom data source API server (beta version)
+
 Flexmonster custom data source API is designed for summarized data retrieval from a server to Flexmonster Pivot.
 
 This API will work for projects with their own data access layer, where filtering and aggregation are delegated to a server and Flexmonster receives ready-to-show data.
