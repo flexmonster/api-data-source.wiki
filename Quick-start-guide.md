@@ -15,7 +15,7 @@ Flexmonster sends a sequence of POST requests to the API endpoint in JSON format
 
 Note: If Flexmonster Pivot Table is running on a different server, enable CORS.
 
-It is a good idea to check our [sample Node.js server](readme.md#sample-nodejs-server) that implements Flexmonster's custom data source API for an example implementation.
+It is a good idea to check our [sample Node.js server](/flexmonster/api-data-source/wiki#sample-nodejs-server) that implements Flexmonster's custom data source API for an example implementation.
 
 ## Step 2. Configure Flexmonster report
 
