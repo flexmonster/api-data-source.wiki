@@ -38,7 +38,7 @@ All requests have `index` and `type` properties in the request body. There are 3
 - `members` - request for all members of the field,
 - `select` - request for data.
 
-The first request that is sent to the endpoint by Flexmonster after configuring the connection is the fields request. Read more details about the [fields request](API-documentation#21-fields-request) in the documentation and implement response to it for your data set.
+The first request that is sent to the endpoint by Flexmonster after configuring the connection is the fields request. Read more details about the [fields request](API-documentation#21-fields-request) in the documentation and implement a response to it for your data set.
 
 Custom data source API supports 3 field types: `"string"`, `"number"`, `"date"`. 
 Note, that at least one field in the response should have `aggregations` defined. For example, `"sum"`:
@@ -57,7 +57,7 @@ When the response to the fields request is successfully received by Flexmonster 
 
 The next request to handle is the request for the field's members.
 
-Read more details about the [members request](API-documentation#22-members-request) in the documentation and implement response for your data set.
+Read more details about the [members request](API-documentation#22-members-request) in the documentation and implement a response for your data set.
 
 Now in the Field List, you will be able to select a string field for rows or for columns and retrieve its members.
 
@@ -85,13 +85,18 @@ In this step handling of the `query.aggs` part of the request should be implemen
 }
 ```
 
-When the responce to this kind of select request is successfully received by Flexmonster, the pivot table is shown.
+When the response to this kind of select request is successfully received by Flexmonster, the pivot table is shown.
 
 ## Step 6. (more advanced) Implement filters
 
 Filtering is a part of [select requests](API-documentation#23-select-request-for-pivot-table).
 
-In this step handling of the `query.filter` part of a select request should be implemented.
+The UI filters are disabled for the custom data source API connection in Flexmonster by default. You can decide what filters you want to enable in Flexmonster and support on the backend. This filter configuration can be done in [the schema](API-documentation#21-fields-request). The filters can be:
+- turned on all at once,
+- or configured separately for fields of a certain type,
+- or even defined for each field individually. 
+
+After enabling the filters in the schema, on this step handling of the `query.filter` part of a select request should be implemented.
 
 ## Step 7. (more advanced) Return data for the drill-through view
 
@@ -101,6 +106,8 @@ In this step handling of the `query.fields` part of a select request should be i
 
 ## Step 8. (more advanced) Support more aggregation functions
 
-Array of supported aggregations `fields.aggregations` for each field in schema can have the following values: `"sum"`, `"count"`, `"distinctcount"`, `"average"`, `"median"`, `"product"`, `"min"`, `"max"`, `"percent"`, `"percentofcolumn"`, `"percentofrow"`, `"index"`, `"stdevp"`, `"stdevs"`, `"none"`.
+The same as with filters, you can decide what aggregations you want to enable in Flexmonster and support on the backend.
 
-The backend can implement either a subset of them or all of them. You can start with one, for example, `"sum"`, and extend the list of supported aggregations later. Also, you can define different aggregations available for separate fields.
+The supported aggregations can be defined in [the schema](API-documentation#21-fields-request) for fields of a certain type or for each field individually. The list of aggregations supported by Flexmonster for the custom data source API connection is the following: `"sum"`, `"count"`, `"distinctcount"`, `"average"`, `"median"`, `"product"`, `"min"`, `"max"`, `"percent"`, `"percentofcolumn"`, `"percentofrow"`, `"index"`, `"stdevp"`, `"stdevs"`, `"none"`.
+
+The backend can implement either a subset of them or all of them. You can start with one, for example `"sum"` and extend the list of supported aggregations later. Also, you can define different aggregations available for different fields.
