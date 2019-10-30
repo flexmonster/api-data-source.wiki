@@ -70,7 +70,40 @@ All requests have `index` and `type` properties in the request body. There are 3
         "type": "string" | "number" | "date",
         "caption": string,
         "folder": string,
-        "aggregations": string[]
+        "aggregations": string[],
+        "filters": boolean | {
+            "members": boolean,
+            "query": boolean | string[],
+            "valueQuery": boolean | string[]
+        }
+    },
+    "aggregations": string[] | {
+        "any": string[],
+        "date": string[],
+        "number": string[],
+        "string": string[]
+    },
+    "filters": boolean | {
+        "any": boolean | {
+            "members": boolean,
+            "query": boolean | string[],
+            "valueQuery": boolean | string[]
+        },
+        "date": boolean | {
+            "members": boolean,
+            "query": boolean | string[],
+            "valueQuery": boolean | string[]
+        },
+        "number": boolean | {
+            "members": boolean,
+            "query": boolean | string[],
+            "valueQuery": boolean | string[]
+        },
+        "string": boolean | {
+            "members": boolean,
+            "query": boolean | string[],
+            "valueQuery": boolean | string[]
+        }
     },
     "sorted": boolean
 }
@@ -83,6 +116,10 @@ All requests have `index` and `type` properties in the request body. There are 3
 | `fields.caption`      | `string` *optional*<br> Field's caption that appears on the UI.                                                                                                                                                                                                                                     |
 | `fields.folder`       | `string` *optional*<br> Field's folder that is used to organize groups of fields in the Field List. Supports nesting via `/` (e.g. `"Folder/Subfolder"`).                                                                                                                                           |
 | `fields.aggregations` | `string[]` *optional*<br> Array of supported aggregation functions for the field. Supported values: `"sum"`, `"count"`, `"distinctcount"`, `"average"`, `"median"`, `"product"`, `"min"`, `"max"`, `"percent"`, `"percentofcolumn"`, `"percentofrow"`, `"index"`, `"stdevp"`, `"stdevs"`, `"none"`. |
+| `fields.filters`      | `boolean | Object` *optional*<br> Supported filters for the field. If true, all filters available in the UI are enables. |
+| `fields.filters.members`| `boolean` *optional*<br> Members filter. If true, the members filter is available for the field on the UI. |
+| `fields.filters.query`| `boolean | string[]` *optional*<br> Labels filter. If true, the labels filter is available for the field on the UI. Supported values depend on the field type. For "string" type: `"equal"`, `"not_equal"`, `"begin"`, `"not_begin"`, `"end"`, `"not_end"`, `"contain"`, `"not_contain"`, `"greater"`, `"greater_equal"`, `"less"`, `"less_equal"`, `"between"`, `"not_between"`. For "number" type: `"equal"`, `"not_equal"`, `"greater"`, `"greater_equal"`, `"less"`, `"less_equal"`, `"between"`, `"not_between"`. For "date" type: `"equal"`, `"not_equal"`, `"before"`, `"before_equal"`, `"after"`, `"after_equal"`, `"between"`, `"not_between"`, `"last"`, `"current"`, `"next"`.|
+| `fields.filters.valueQuery`| `boolean | string[]` *optional*<br> Values filter. If true, the values filter is available for the field on the UI. Supported values: `"top"`, `"bottom"`, `"equal"`, `"not_equal"`, `"greater"`, `"greater_equal"`, `"less"`, `"less_equal"`, `"between"`, `"not_between"`.|
 | `sorted`              | `boolean` *optional*<br> If `true`, the fields will be displayed in the same order in the Field List.                                                                                                                                                                                               |
 
 ## 2.2. Members request
@@ -99,7 +136,7 @@ All requests have `index` and `type` properties in the request body. There are 3
 | Parameters | Description                                                                                                                                                                                        |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `field`    | `string`<br> Field's unique name.                                                                                                                                                                  |
-| `page`     | `number`<br> Page number. It can be used to load members by parts. If response contains `pageTotal` parameter, additional requests will be performed to load the remaining pages. Starts from `0`. |
+| `page`     | `number`<br> Page number. It can be used to load members by parts. If the response contains `pageTotal` parameter, additional requests will be performed to load the remaining pages. Starts from `0`. |
 
 **Response**
 ```typescript
