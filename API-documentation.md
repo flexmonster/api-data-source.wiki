@@ -268,7 +268,7 @@ All requests have `index` and `type` properties in the request body. There are 3
             "include": string[],
             "exclude": string[],
             "query": {
-                (condition): string | number
+                (condition): string | number | string[] | number[]
             },
             "value": {
                 "field": string,
@@ -295,7 +295,7 @@ All requests have `index` and `type` properties in the request body. There are 3
 | `query.filter.include`           | `string[]`<br> Field members to include.                                                                                                                                                                                                                                                                                                                 |
 | `query.filter.exclude`           | `string[]`<br> Field members to exclude.                                                                                                                                                                                                                                                                                                                 |
 | `query.filter.query`             | `Object`<br> Conditional filter.                                                                                                                                                                                                                                                                                                                         |
-| `query.filter.query.(condition)` | `string \| number`<br> ***(condition)*** - condition to apply (e.g. `greater`, `less`). <br> Value for the condition.                                                                                                                                                                                                                                    |
+| `query.filter.query.(condition)` | `string \| number \| string[] \| number[]`<br> ***(condition)*** - condition to apply (e.g. `greater`, `less`). <br> Value for the condition.                                                                                                                                                                                                                                    |
 | `query.filter.value`             | `Object`<br> Value to apply a conditional filter to.                                                                                                                                                                                                                                                                                                     |
 | `query.filter.value.field`       | `string`<br> Field's unique name.                                                                                                                                                                                                                                                                                                                        |
 | `query.filter.value.func`        | `string`<br> Aggregation function. Supported values include: `"sum"`, `"count"`, `"distinctcount"`, `"average"`, `"median"`, `"product"`, `"min"`, `"max"`, `"percent"`, `"percentofcolumn"`, `"percentofrow"`, `"index"`, `"stdevp"`, `"stdevs"`, `"none"`. For each field the list of supported aggregations is defined in the response to the fields request. |
