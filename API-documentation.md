@@ -754,7 +754,7 @@ Format is the same as above
             "include": string[],
             "exclude": string[],
             "query": {
-                (condition): string | number
+                (condition): string | number | string[] | number[]
             },
             "value": {
                 "field": string,
@@ -886,7 +886,7 @@ Format is the same as above
             "include": string[],
             "exclude": string[],
             "query": {
-                (condition): string | number
+                (condition): string | number | string[] | number[]
             },
             "value": {
                 "field": string,
