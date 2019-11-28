@@ -265,8 +265,8 @@ All requests have `index` and `type` properties in the request body. There are 3
         "filter"[]: {
             "field": string,
             "fieldType": "string" | "number" | "date",
-            "include": string[],
-            "exclude": string[],
+            "include": string[] | number[],
+            "exclude": string[] | number[],
             "query": {
                 (condition): string | number | string[] | number[]
             },
@@ -292,8 +292,8 @@ All requests have `index` and `type` properties in the request body. There are 3
 | `query.filter`                   | <a id="query-filter"></a>`Array` *optional*<br> Query filters.<br> The part of query that specifies what filters should be applied.<br> Each field with filter is represented by a separate object.                                                                                                                                                      |
 | `query.filter.field`             | `string`<br> Field's unique name to apply filter to.                                                                                                                                                                                                                                                                                                     |
 | `query.filter.fieldType`         | `string`<br> Field's type.                                                                                                                                                                                                                                                                                                                               |
-| `query.filter.include`           | `string[]`<br> Field members to include.                                                                                                                                                                                                                                                                                                                 |
-| `query.filter.exclude`           | `string[]`<br> Field members to exclude.                                                                                                                                                                                                                                                                                                                 |
+| `query.filter.include`           | `string[] \| number[]`<br> Field members to include. For `string` field type it is `string[]`. For `number` and `date` field types it is `number[]`.                                                                                                                                                                                                                                                                                                              |
+| `query.filter.exclude`           | `string[] \| number[]`<br> Field members to exclude. For `string` field type it is `string[]`. For `number` and `date` field types it is `number[]`.                                                                                                                                                                                                                                                                                                                 |
 | `query.filter.query`             | `Object`<br> Conditional filter.                                                                                                                                                                                                                                                                                                                         |
 | `query.filter.query.(condition)` | `string \| number \| string[] \| number[]`<br> ***(condition)*** - condition to apply (e.g. `greater`, `less`). <br> Value for the condition.                                                                                                                                                                                                                                    |
 | `query.filter.value`             | `Object`<br> Value to apply a conditional filter to.                                                                                                                                                                                                                                                                                                     |
@@ -751,8 +751,8 @@ Format is the same as above
         "filter"[]: {
             "field": string,
             "fieldType": "string" | "number" | "date",
-            "include": string[],
-            "exclude": string[],
+            "include": string[] | number[],
+            "exclude": string[] | number[],
             "query": {
                 (condition): string | number | string[] | number[]
             },
@@ -883,8 +883,8 @@ Format is the same as above
         "filter"[]: {
             "field": string,
             "fieldType": "string" | "number" | "date",
-            "include": string[],
-            "exclude": string[],
+            "include": string[] | number[],
+            "exclude": string[] | number[],
             "query": {
                 (condition): string | number | string[] | number[]
             },
