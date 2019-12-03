@@ -787,7 +787,7 @@ Format is the same as above
 ```typescript
 {
     "fields"[]: {
-        "fields": string
+        "field": string
     },
     "hits"[]: [
         (index): string | number
@@ -911,7 +911,7 @@ Format is the same as above
 ```typescript
 {
     "fields"[]: {
-        "fields": string
+        "field": string
     },
     "hits"[]: [
         (index): string | number
