@@ -1,28 +1,29 @@
-- [1. Front-end specification](#1-front-end-specification)
+- [I. Front-end specification](#i-front-end-specification)
   - [1.1. Flexmonster report configuration](#11-flexmonster-report-configuration)
-- [2. Back-end specification](#2-back-end-specification)
-  - [2.1. Fields request](#21-fields-request)
-  - [2.2. Members request](#22-members-request)
-    - [2.2.1. Example with a `string` field](#221-example-with-a-string-field)
-    - [2.2.2. Example with a `number` field](#222-example-with-a-number-field)
-    - [2.2.3. Example with a `date` field](#223-example-with-a-date-field)
-  - [2.3. Select request for pivot table](#23-select-request-for-pivot-table)
-    - [2.3.1. Example with one value](#231-example-with-one-value)
-    - [2.3.2. Example with two values](#232-example-with-two-values)
-    - [2.3.3. Example with a field in rows](#233-example-with-a-field-in-rows)
-    - [2.3.4. Example with fields in rows and columns](#234-example-with-fields-in-rows-and-columns)
-    - [2.3.5. Example with exclude members filter](#235-example-with-exclude-members-filter)
-    - [2.3.6. Example with include/exclude members filter on several fields](#236-example-with-includeexclude-members-filter-on-several-fields)
-    - [2.3.7. Example with a conditional filter on labels for `string` field](#237-example-with-a-conditional-filter-on-labels-for-string-field)
-    - [2.3.8. Example with a conditional filter on labels for `number` field](#238-example-with-a-conditional-filter-on-labels-for-number-field)
-    - [2.3.9. Example with a conditional filter on dates for `date` field](#239-example-with-a-conditional-filter-on-dates-for-date-field)
-    - [2.3.10. Example with a conditional filter on values](#2310-example-with-a-conditional-filter-on-values)
-  - [2.4. Select request for flat table](#24-select-request-for-flat-table)
-    - [2.4.1. Example](#241-example)
-  - [2.5. Select request for drill-through view](#25-select-request-for-drill-through-view)
+- [II. Back-end specification](#ii-back-end-specification)
+  - [2.1. /handshake request](#21-handshake-request)
+  - [2.2. /fields request](#22-fields-request)
+  - [2.3. /members request](#23-members-request)
+    - [2.3.1. Example with a string field](#231-example-with-a-string-field)
+    - [2.3.2. Example with a number field](#232-example-with-a-number-field)
+    - [2.3.3. Example with a date field](#233-example-with-a-date-field)
+  - [2.4. /select request for pivot table](#24-select-request-for-pivot-table)
+    - [2.4.1. Example with one value](#241-example-with-one-value)
+    - [2.4.2. Example with two values](#242-example-with-two-values)
+    - [2.4.3. Example with a field in rows](#243-example-with-a-field-in-rows)
+    - [2.4.4. Example with fields in rows and columns](#244-example-with-fields-in-rows-and-columns)
+    - [2.4.5. Example with exclude members filter](#245-example-with-exclude-members-filter)
+    - [2.4.6. Example with include/exclude members filter on several fields](#246-example-with-includeexclude-members-filter-on-several-fields)
+    - [2.4.7. Example with a conditional filter on labels for string field](#247-example-with-a-conditional-filter-on-labels-for-string-field)
+    - [2.4.8. Example with a conditional filter on labels for number field](#248-example-with-a-conditional-filter-on-labels-for-number-field)
+    - [2.4.9. Example with a conditional filter on dates for date field](#249-example-with-a-conditional-filter-on-dates-for-date-field)
+    - [2.4.10. Example with a conditional filter on values](#2410-example-with-a-conditional-filter-on-values)
+  - [2.5. /select request for flat table](#25-select-request-for-flat-table)
     - [2.5.1. Example](#251-example)
+  - [2.6. /select request for drill-through view](#26-select-request-for-drill-through-view)
+    - [2.6.1. Example](#261-example)
 
-# 1. Front-end specification
+# I. Front-end specification
 
 ## 1.1. Flexmonster report configuration
 
@@ -43,16 +44,36 @@ In order to connect to your custom data source API, you need to configure Flexmo
 | `index`          | `string`<br> Data set identificator.                                   |
 | `requestHeaders` | `Object` *optional*<br> Additional custom headers in key-value format. |
 
-# 2. Back-end specification
+# II. Back-end specification
 
-Flexmonster sends a sequence of POST requests to the API endpoint in JSON format.
+Flexmonster sends a sequence of POST requests to the API endpoints in JSON format.
 
-All requests have `index` and `type` properties in the request body. There are 3 types of requests that can be distinguished by `type` value: 
-- `fields` - request for all fields with their types (i.e., meta object or schema),
-- `members` - request for all members of the field,
-- `select` - request for data.
+All requests have `index` and `type` properties in the request body. There are 4 types of requests that can be distinguished by URL path and `type` value: 
+- `<url>/handshake` - *(optional)* the first (handshake) request to establish connection between client and server sides,
+- `<url>/fields` - request for all fields with their types (i.e., meta object or schema),
+- `<url>/members` - request for all members of the field,
+- `<url>/select` - request for data.
 
-## 2.1. Fields request
+## 2.1. `/handshake` request
+
+It is an optional request to establish connection between client and server sides. It sends the version of the client side component and expects any (empty) response in return. 
+
+**Request**
+```typescript
+{
+    "type": "handshake"
+    "version": string
+}
+```
+| Parameters | Description                                                                             |
+| ---------- | --------------------------------------------------------------------------------------- |
+| `version`  | `string`<br> The version of the clinet side component that is connecting to the server. |
+
+**Response**
+
+Any response (empty) is acceptable.
+
+## 2.2. `/fields` request
 
 **Request**
 ```typescript
@@ -108,43 +129,43 @@ All requests have `index` and `type` properties in the request body. There are 3
     "sorted": boolean
 }
 ```
-| Parameters            | Description                                                                                                                                                                                                                                                                                         |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `fields`              | `Array`<br> Array of field objects.                                                                                                                                                                                                                                                                 |
-| `fields.field`        | `string`<br> Field's unique name that is used in the requests.                                                                                                                                                                                                                                      |
-| `fields.type`         | `string`<br> Field's type. Supported values are: `"string"`, `"number"`, `"date"`.                                                                                                                                                                                                                      |
-| `fields.caption`      | `string` *optional*<br> Field's caption that appears on the UI.                                                                                                                                                                                                                                     |
-| `fields.folder`       | `string` *optional*<br> Field's folder that is used to organize groups of fields in the Field List. Supports nesting via `/` (e.g. `"Folder/Subfolder"`).                                                                                                                                           |
-| `fields.aggregations` | `string[]` *optional*<br> Array of supported aggregation functions for the field.<br> Supported values include: `"sum"`, `"count"`, `"distinctcount"`, `"average"`, `"median"`, `"product"`, `"min"`, `"max"`, `"percent"`, `"percentofcolumn"`, `"percentofrow"`, `"index"`, `"stdevp"`, `"stdevs"`, `"none"`. |
-| `fields.filters`      | `boolean \| Object` *optional*<br> Supported filters for the field. The filters are turned off by default if they are not defined in the root of the schema. The supported filters can be defined for each field individually. They can be enabled all at once by setting this property to `true`, or each filter type can be turned on separately. |
-| `fields.filters.members`| `boolean` *optional*<br> A configuration of an include/exclude members filter. If `true`, the members filter is enabled for the field in Flexmonster. |
-| `fields.filters.query`| `boolean \| string[]` *optional*<br> A configuration of a conditional filter on labels. This filter can be turned on by setting the property either to `true` or by specifying an array of supported conditions. If the property is set to `true`, this enables all the conditions that exist in Flexmonster for the labels filter.<br> Supported conditions depend on the field type.<br><br> For the `"string"` type they are: `"equal"`, `"not_equal"`, `"begin"`, `"not_begin"`, `"end"`, `"not_end"`, `"contain"`, `"not_contain"`, `"greater"`, `"greater_equal"`, `"less"`, `"less_equal"`, `"between"`, `"not_between"`.<br><br> For the `"number"` type they are: `"equal"`, `"not_equal"`, `"greater"`, `"greater_equal"`, `"less"`, `"less_equal"`, `"between"`, `"not_between"`.<br><br> For the `"date"` type they are: `"equal"`, `"not_equal"`, `"before"`, `"before_equal"`, `"after"`, `"after_equal"`, `"between"`, `"not_between"`, `"last"`, `"current"`, `"next"`.|
-| `fields.filters.valueQuery`| `boolean \| string[]` *optional*<br> A configuration of a conditional filter on values. This filter can be turned on by setting the property either to `true` or by specifying an array of supported conditions. If the property is set to `true`, this enables all the conditions that exist in Flexmonster for the values filter.<br> Supported conditions include: `"top"`, `"bottom"`, `"equal"`, `"not_equal"`, `"greater"`, `"greater_equal"`, `"less"`, `"less_equal"`, `"between"`, `"not_between"`.|
-| `aggregations` | `string[] \| Object` *optional*<br> Supported aggregation functions.<br> They can be defined for all fields, for fields of a certain type, and for each field individually. Supported values include: `"sum"`, `"count"`, `"distinctcount"`, `"average"`, `"median"`, `"product"`, `"min"`, `"max"`, `"percent"`, `"percentofcolumn"`, `"percentofrow"`, `"index"`, `"stdevp"`, `"stdevs"`, `"none"`. |
-| `aggregations.any` | `string[] \| Object` *optional*<br> Supported aggregation functions for any field type. |
-| `aggregations.date` | `string[] \| Object` *optional*<br> Supported aggregation functions for the `"date"` field type. |
-| `aggregations.number` | `string[] \| Object` *optional*<br> Supported aggregation functions for the `"number"` field type. |
-| `aggregations.string` | `string[] \| Object` *optional*<br> Supported aggregation functions for the `"string"` field type. |
-| `filters`      | `boolean \| Object` *optional*<br> Supported filters.<br> They can be defined for all fields, for fields of a certain type, and for each field individually. The filters are turned off by default. They can be turned on all at once by setting this property to `true`, or each filter type can be configured separately for fields of a certain type. |
-| `filters.any`      | `boolean \| Object` *optional*<br> Supported filters for any field type. |
-| `filters.any.members`| `boolean` *optional*<br> A configuration of an include/exclude members filter. If `true`, the members filter is enabled in Flexmonster. |
-| `filters.any.query`| `boolean \| string[]` *optional*<br> A configuration of a conditional filter on labels. This filter can be turned on by setting the property either to `true` or by specifying an array of supported conditions. If the property is set to `true`, this enables all the conditions that exist in Flexmonster for the labels filter.<br> Supported conditions depend on the field type. There are 4 common conditions for all field types that can be specified here: `"equal"`, `"not_equal"`, `"between"`, `"not_between"`. |
-| `filters.any.valueQuery`| `boolean \| string[]` *optional*<br> A configuration of a conditional filter on values. This filter can be turned on by setting the property either to `true` or by specifying an array of supported conditions. If the property is set to `true`, this enables all the conditions that exist in Flexmonster for the values filter.<br> Supported conditions include: `"top"`, `"bottom"`, `"equal"`, `"not_equal"`, `"greater"`, `"greater_equal"`, `"less"`, `"less_equal"`, `"between"`, `"not_between"`.|
-| `filters.date`      | `boolean \| Object` *optional*<br> Supported filters for the `"date"` field type. |
-| `filters.date.members`| `boolean` *optional*<br> A configuration of an include/exclude members filter. If `true`, the members filter is enabled in Flexmonster. |
-| `filters.date.query`| `boolean \| string[]` *optional*<br> A configuration of a conditional filter on labels. This filter can be turned on by setting the property either to `true` or by specifying an array of supported conditions. If the property is set to `true`, this enables all the conditions that exist in Flexmonster for the labels filter.<br> Supported conditions depend on the field type. For the `"date"` type they include: `"equal"`, `"not_equal"`, `"before"`, `"before_equal"`, `"after"`, `"after_equal"`, `"between"`, `"not_between"`, `"last"`, `"current"`, `"next"`. |
-| `filters.date.valueQuery`| `boolean \| string[]` *optional*<br> A configuration of a conditional filter on values. This filter can be turned on by setting the property either to `true` or by specifying an array of supported conditions. If the property is set to `true`, this enables all the conditions that exist in Flexmonster for the values filter.<br> Supported conditions include: `"top"`, `"bottom"`, `"equal"`, `"not_equal"`, `"greater"`, `"greater_equal"`, `"less"`, `"less_equal"`, `"between"`, `"not_between"`.|
-| `filters.number`      | `boolean \| Object` *optional*<br> Supported filters for the `"number"` field type. |
-| `filters.number.members`| `boolean` *optional*<br> A configuration of an include/exclude members filter. If `true`, the members filter is enabled in Flexmonster. |
-| `filters.number.query`| `boolean \| string[]` *optional*<br> A configuration of a conditional filter on labels. This filter can be turned on by setting the property either to `true` or by specifying an array of supported conditions. If the property is set to `true`, this enables all the conditions that exist in Flexmonster for the labels filter.<br> Supported conditions depend on the field type. For the `"number"` type they include: `"equal"`, `"not_equal"`, `"greater"`, `"greater_equal"`, `"less"`, `"less_equal"`, `"between"`, `"not_between"`. |
-| `filters.number.valueQuery`| `boolean \| string[]` *optional*<br> A configuration of a conditional filter on values. This filter can be turned on by setting the property either to `true` or by specifying an array of supported conditions. If the property is set to `true`, this enables all the conditions that exist in Flexmonster for the values filter.<br> Supported conditions include: `"top"`, `"bottom"`, `"equal"`, `"not_equal"`, `"greater"`, `"greater_equal"`, `"less"`, `"less_equal"`, `"between"`, `"not_between"`.|
-| `filters.string`      | `boolean \| Object` *optional*<br> Supported filters for the `"string"` field type. |
-| `filters.string.members`| `boolean` *optional*<br> A configuration of an include/exclude members filter. If `true`, the members filter is enabled in Flexmonster. |
-| `filters.string.query`| `boolean \| string[]` *optional*<br> A configuration of a conditional filter on labels. This filter can be turned on by setting the property either to `true` or by specifying an array of supported conditions. If the property is set to `true`, this enables all the conditions that exist in Flexmonster for the labels filter.<br> Supported conditions depend on the field type. For the `"string"` type they include: `"equal"`, `"not_equal"`, `"begin"`, `"not_begin"`, `"end"`, `"not_end"`, `"contain"`, `"not_contain"`, `"greater"`, `"greater_equal"`, `"less"`, `"less_equal"`, `"between"`, `"not_between"`. |
-| `filters.string.valueQuery`| `boolean \| string[]` *optional*<br> A configuration of a conditional filter on values. This filter can be turned on by setting the property either to `true` or by specifying an array of supported conditions. If the property is set to `true`, this enables all the conditions that exist in Flexmonster for the values filter.<br> Supported conditions include: `"top"`, `"bottom"`, `"equal"`, `"not_equal"`, `"greater"`, `"greater_equal"`, `"less"`, `"less_equal"`, `"between"`, `"not_between"`.|
-| `sorted`              | `boolean` *optional*<br> If `true`, the fields will be displayed in the same order in the Field List.                                                                                                                                                                                               |
+| Parameters                  | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fields`                    | `Array`<br> Array of field objects.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `fields.field`              | `string`<br> Field's unique name that is used in the requests.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `fields.type`               | `string`<br> Field's type. Supported values are: `"string"`, `"number"`, `"date"`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `fields.caption`            | `string` *optional*<br> Field's caption that appears on the UI.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `fields.folder`             | `string` *optional*<br> Field's folder that is used to organize groups of fields in the Field List. Supports nesting via `/` (e.g. `"Folder/Subfolder"`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `fields.aggregations`       | `string[]` *optional*<br> Array of supported aggregation functions for the field.<br> Supported values include: `"sum"`, `"count"`, `"distinctcount"`, `"average"`, `"median"`, `"product"`, `"min"`, `"max"`, `"percent"`, `"percentofcolumn"`, `"percentofrow"`, `"index"`, `"stdevp"`, `"stdevs"`, `"none"`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `fields.filters`            | `boolean \| Object` *optional*<br> Supported filters for the field. The filters are turned off by default if they are not defined in the root of the schema. The supported filters can be defined for each field individually. They can be enabled all at once by setting this property to `true`, or each filter type can be turned on separately.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `fields.filters.members`    | `boolean` *optional*<br> A configuration of an include/exclude members filter. If `true`, the members filter is enabled for the field in Flexmonster.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `fields.filters.query`      | `boolean \| string[]` *optional*<br> A configuration of a conditional filter on labels. This filter can be turned on by setting the property either to `true` or by specifying an array of supported conditions. If the property is set to `true`, this enables all the conditions that exist in Flexmonster for the labels filter.<br> Supported conditions depend on the field type.<br><br> For the `"string"` type they are: `"equal"`, `"not_equal"`, `"begin"`, `"not_begin"`, `"end"`, `"not_end"`, `"contain"`, `"not_contain"`, `"greater"`, `"greater_equal"`, `"less"`, `"less_equal"`, `"between"`, `"not_between"`.<br><br> For the `"number"` type they are: `"equal"`, `"not_equal"`, `"greater"`, `"greater_equal"`, `"less"`, `"less_equal"`, `"between"`, `"not_between"`.<br><br> For the `"date"` type they are: `"equal"`, `"not_equal"`, `"before"`, `"before_equal"`, `"after"`, `"after_equal"`, `"between"`, `"not_between"`, `"last"`, `"current"`, `"next"`. |
+| `fields.filters.valueQuery` | `boolean \| string[]` *optional*<br> A configuration of a conditional filter on values. This filter can be turned on by setting the property either to `true` or by specifying an array of supported conditions. If the property is set to `true`, this enables all the conditions that exist in Flexmonster for the values filter.<br> Supported conditions include: `"top"`, `"bottom"`, `"equal"`, `"not_equal"`, `"greater"`, `"greater_equal"`, `"less"`, `"less_equal"`, `"between"`, `"not_between"`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `aggregations`              | `string[] \| Object` *optional*<br> Supported aggregation functions.<br> They can be defined for all fields, for fields of a certain type, and for each field individually. Supported values include: `"sum"`, `"count"`, `"distinctcount"`, `"average"`, `"median"`, `"product"`, `"min"`, `"max"`, `"percent"`, `"percentofcolumn"`, `"percentofrow"`, `"index"`, `"stdevp"`, `"stdevs"`, `"none"`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `aggregations.any`          | `string[] \| Object` *optional*<br> Supported aggregation functions for any field type.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `aggregations.date`         | `string[] \| Object` *optional*<br> Supported aggregation functions for the `"date"` field type.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `aggregations.number`       | `string[] \| Object` *optional*<br> Supported aggregation functions for the `"number"` field type.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `aggregations.string`       | `string[] \| Object` *optional*<br> Supported aggregation functions for the `"string"` field type.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `filters`                   | `boolean \| Object` *optional*<br> Supported filters.<br> They can be defined for all fields, for fields of a certain type, and for each field individually. The filters are turned off by default. They can be turned on all at once by setting this property to `true`, or each filter type can be configured separately for fields of a certain type.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `filters.any`               | `boolean \| Object` *optional*<br> Supported filters for any field type.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `filters.any.members`       | `boolean` *optional*<br> A configuration of an include/exclude members filter. If `true`, the members filter is enabled in Flexmonster.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `filters.any.query`         | `boolean \| string[]` *optional*<br> A configuration of a conditional filter on labels. This filter can be turned on by setting the property either to `true` or by specifying an array of supported conditions. If the property is set to `true`, this enables all the conditions that exist in Flexmonster for the labels filter.<br> Supported conditions depend on the field type. There are 4 common conditions for all field types that can be specified here: `"equal"`, `"not_equal"`, `"between"`, `"not_between"`.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `filters.any.valueQuery`    | `boolean \| string[]` *optional*<br> A configuration of a conditional filter on values. This filter can be turned on by setting the property either to `true` or by specifying an array of supported conditions. If the property is set to `true`, this enables all the conditions that exist in Flexmonster for the values filter.<br> Supported conditions include: `"top"`, `"bottom"`, `"equal"`, `"not_equal"`, `"greater"`, `"greater_equal"`, `"less"`, `"less_equal"`, `"between"`, `"not_between"`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `filters.date`              | `boolean \| Object` *optional*<br> Supported filters for the `"date"` field type.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `filters.date.members`      | `boolean` *optional*<br> A configuration of an include/exclude members filter. If `true`, the members filter is enabled in Flexmonster.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `filters.date.query`        | `boolean \| string[]` *optional*<br> A configuration of a conditional filter on labels. This filter can be turned on by setting the property either to `true` or by specifying an array of supported conditions. If the property is set to `true`, this enables all the conditions that exist in Flexmonster for the labels filter.<br> Supported conditions depend on the field type. For the `"date"` type they include: `"equal"`, `"not_equal"`, `"before"`, `"before_equal"`, `"after"`, `"after_equal"`, `"between"`, `"not_between"`, `"last"`, `"current"`, `"next"`.                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `filters.date.valueQuery`   | `boolean \| string[]` *optional*<br> A configuration of a conditional filter on values. This filter can be turned on by setting the property either to `true` or by specifying an array of supported conditions. If the property is set to `true`, this enables all the conditions that exist in Flexmonster for the values filter.<br> Supported conditions include: `"top"`, `"bottom"`, `"equal"`, `"not_equal"`, `"greater"`, `"greater_equal"`, `"less"`, `"less_equal"`, `"between"`, `"not_between"`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `filters.number`            | `boolean \| Object` *optional*<br> Supported filters for the `"number"` field type.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `filters.number.members`    | `boolean` *optional*<br> A configuration of an include/exclude members filter. If `true`, the members filter is enabled in Flexmonster.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `filters.number.query`      | `boolean \| string[]` *optional*<br> A configuration of a conditional filter on labels. This filter can be turned on by setting the property either to `true` or by specifying an array of supported conditions. If the property is set to `true`, this enables all the conditions that exist in Flexmonster for the labels filter.<br> Supported conditions depend on the field type. For the `"number"` type they include: `"equal"`, `"not_equal"`, `"greater"`, `"greater_equal"`, `"less"`, `"less_equal"`, `"between"`, `"not_between"`.                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `filters.number.valueQuery` | `boolean \| string[]` *optional*<br> A configuration of a conditional filter on values. This filter can be turned on by setting the property either to `true` or by specifying an array of supported conditions. If the property is set to `true`, this enables all the conditions that exist in Flexmonster for the values filter.<br> Supported conditions include: `"top"`, `"bottom"`, `"equal"`, `"not_equal"`, `"greater"`, `"greater_equal"`, `"less"`, `"less_equal"`, `"between"`, `"not_between"`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `filters.string`            | `boolean \| Object` *optional*<br> Supported filters for the `"string"` field type.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `filters.string.members`    | `boolean` *optional*<br> A configuration of an include/exclude members filter. If `true`, the members filter is enabled in Flexmonster.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `filters.string.query`      | `boolean \| string[]` *optional*<br> A configuration of a conditional filter on labels. This filter can be turned on by setting the property either to `true` or by specifying an array of supported conditions. If the property is set to `true`, this enables all the conditions that exist in Flexmonster for the labels filter.<br> Supported conditions depend on the field type. For the `"string"` type they include: `"equal"`, `"not_equal"`, `"begin"`, `"not_begin"`, `"end"`, `"not_end"`, `"contain"`, `"not_contain"`, `"greater"`, `"greater_equal"`, `"less"`, `"less_equal"`, `"between"`, `"not_between"`.                                                                                                                                                                                                                                                                                                                                                            |
+| `filters.string.valueQuery` | `boolean \| string[]` *optional*<br> A configuration of a conditional filter on values. This filter can be turned on by setting the property either to `true` or by specifying an array of supported conditions. If the property is set to `true`, this enables all the conditions that exist in Flexmonster for the values filter.<br> Supported conditions include: `"top"`, `"bottom"`, `"equal"`, `"not_equal"`, `"greater"`, `"greater_equal"`, `"less"`, `"less_equal"`, `"between"`, `"not_between"`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `sorted`                    | `boolean` *optional*<br> If `true`, the fields will be displayed in the same order in the Field List.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 
-## 2.2. Members request
+## 2.3. `/members` request
 
 **Request**
 ```typescript
@@ -155,9 +176,9 @@ All requests have `index` and `type` properties in the request body. There are 3
     "page": number
 }
 ```
-| Parameters | Description                                                                                                                                                                                        |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `field`    | `string`<br> Field's unique name.                                                                                                                                                                  |
+| Parameters | Description                                                                                                                                                                                            |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `field`    | `string`<br> Field's unique name.                                                                                                                                                                      |
 | `page`     | `number`<br> Page number. It can be used to load members by parts. If the response contains `pageTotal` parameter, additional requests will be performed to load the remaining pages. Starts from `0`. |
 
 **Response**
@@ -181,7 +202,7 @@ All requests have `index` and `type` properties in the request body. There are 3
 | `page`          | `number` *optional*<br> Current page number. Starts from `0`.                                                                                        |
 | `pageTotal`     | `number` *optional*<br> Total number of pages. It can be used to load members by parts.                                                              |
 
-### 2.2.1. Example with a `string` field
+### 2.3.1. Example with a `string` field
 **Request**
 ```json
 {
@@ -202,7 +223,7 @@ All requests have `index` and `type` properties in the request body. There are 3
 }
 ```
 
-### 2.2.2. Example with a `number` field
+### 2.3.2. Example with a `number` field
 **Request**
 ```json
 {
@@ -223,7 +244,7 @@ All requests have `index` and `type` properties in the request body. There are 3
 }
 ```
 
-### 2.2.3. Example with a `date` field
+### 2.3.3. Example with a `date` field
 **Request**
 ```json
 {
@@ -244,7 +265,7 @@ All requests have `index` and `type` properties in the request body. There are 3
 }
 ```
 
-## 2.3. Select request for pivot table
+## 2.4. `/select` request for pivot table
 
 **Request**
 ```typescript
@@ -279,27 +300,27 @@ All requests have `index` and `type` properties in the request body. There are 3
     "page": number
 }
 ```
-| Parameters                       | Description                                                                                                                                                                                                                                                                                                                                              |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `query`                          | `Object`<br> Query object.                                                                                                                                                                                                                                                                                                                               |
-| `query.aggs`                     | `Object`<br> Query aggregations.<br> The part of query that specifies what data should be aggregated and how.                                                                                                                                                                                                                                            |
-| `query.aggs.values`              | `Array`<br> Values to aggregate.<br> Fields that have at least one supported aggregation defined in the schema can be selected for the query as values.                                                                                                                                                                                                                   |
-| `query.aggs.values.field`        | `string`<br> Field's unique name.                                                                                                                                                                                                                                                                                                                        |
+| Parameters                       | Description                                                                                                                                                                                                                                                                                                                                                      |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `query`                          | `Object`<br> Query object.                                                                                                                                                                                                                                                                                                                                       |
+| `query.aggs`                     | `Object`<br> Query aggregations.<br> The part of query that specifies what data should be aggregated and how.                                                                                                                                                                                                                                                    |
+| `query.aggs.values`              | `Array`<br> Values to aggregate.<br> Fields that have at least one supported aggregation defined in the schema can be selected for the query as values.                                                                                                                                                                                                          |
+| `query.aggs.values.field`        | `string`<br> Field's unique name.                                                                                                                                                                                                                                                                                                                                |
 | `query.aggs.values.func`         | `string`<br> Aggregation function. Supported values include: `"sum"`, `"count"`, `"distinctcount"`, `"average"`, `"median"`, `"product"`, `"min"`, `"max"`, `"percent"`, `"percentofcolumn"`, `"percentofrow"`, `"index"`, `"stdevp"`, `"stdevs"`, `"none"`. For each field the list of supported aggregations is defined in the response to the fields request. |
-| `query.aggs.by`                  | `Object`<br> Fields to aggregate by.                                                                                                                                                                                                                                                                                                                     |
-| `query.aggs.by.rows`             | `string[]`<br> Field unique names in rows.                                                                                                                                                                                                                                                                                                               |
-| `query.aggs.by.cols`             | `string[]`<br> Field unique names in columns.                                                                                                                                                                                                                                                                                                            |
-| `query.filter`                   | <a id="query-filter"></a>`Array` *optional*<br> Query filters.<br> The part of query that specifies what filters should be applied.<br> Each field with filter is represented by a separate object.                                                                                                                                                      |
-| `query.filter.field`             | `string`<br> Field's unique name to apply filter to.                                                                                                                                                                                                                                                                                                     |
-| `query.filter.fieldType`         | `string`<br> Field's type.                                                                                                                                                                                                                                                                                                                               |
-| `query.filter.include`           | `string[] \| number[]`<br> Field members to include. For `string` field type it is `string[]`. For `number` and `date` field types it is `number[]`.                                                                                                                                                                                                                                                                                                              |
-| `query.filter.exclude`           | `string[] \| number[]`<br> Field members to exclude. For `string` field type it is `string[]`. For `number` and `date` field types it is `number[]`.                                                                                                                                                                                                                                                                                                                 |
-| `query.filter.query`             | `Object`<br> Conditional filter.                                                                                                                                                                                                                                                                                                                         |
-| `query.filter.query.(condition)` | `string \| number \| string[] \| number[]`<br> ***(condition)*** - condition to apply (e.g. `greater`, `less`). <br> Value for the condition.                                                                                                                                                                                                                                    |
-| `query.filter.value`             | `Object`<br> Value to apply a conditional filter to.                                                                                                                                                                                                                                                                                                     |
-| `query.filter.value.field`       | `string`<br> Field's unique name.                                                                                                                                                                                                                                                                                                                        |
+| `query.aggs.by`                  | `Object`<br> Fields to aggregate by.                                                                                                                                                                                                                                                                                                                             |
+| `query.aggs.by.rows`             | `string[]`<br> Field unique names in rows.                                                                                                                                                                                                                                                                                                                       |
+| `query.aggs.by.cols`             | `string[]`<br> Field unique names in columns.                                                                                                                                                                                                                                                                                                                    |
+| `query.filter`                   | <a id="query-filter"></a>`Array` *optional*<br> Query filters.<br> The part of query that specifies what filters should be applied.<br> Each field with filter is represented by a separate object.                                                                                                                                                              |
+| `query.filter.field`             | `string`<br> Field's unique name to apply filter to.                                                                                                                                                                                                                                                                                                             |
+| `query.filter.fieldType`         | `string`<br> Field's type.                                                                                                                                                                                                                                                                                                                                       |
+| `query.filter.include`           | `string[] \| number[]`<br> Field members to include. For `string` field type it is `string[]`. For `number` and `date` field types it is `number[]`.                                                                                                                                                                                                             |
+| `query.filter.exclude`           | `string[] \| number[]`<br> Field members to exclude. For `string` field type it is `string[]`. For `number` and `date` field types it is `number[]`.                                                                                                                                                                                                             |
+| `query.filter.query`             | `Object`<br> Conditional filter.                                                                                                                                                                                                                                                                                                                                 |
+| `query.filter.query.(condition)` | `string \| number \| string[] \| number[]`<br> ***(condition)*** - condition to apply (e.g. `greater`, `less`). <br> Value for the condition.                                                                                                                                                                                                                    |
+| `query.filter.value`             | `Object`<br> Value to apply a conditional filter to.                                                                                                                                                                                                                                                                                                             |
+| `query.filter.value.field`       | `string`<br> Field's unique name.                                                                                                                                                                                                                                                                                                                                |
 | `query.filter.value.func`        | `string`<br> Aggregation function. Supported values include: `"sum"`, `"count"`, `"distinctcount"`, `"average"`, `"median"`, `"product"`, `"min"`, `"max"`, `"percent"`, `"percentofcolumn"`, `"percentofrow"`, `"index"`, `"stdevp"`, `"stdevs"`, `"none"`. For each field the list of supported aggregations is defined in the response to the fields request. |
-| `page`                           | <a id="p-page"></a>`number`<br> Page number. It can be used to load data by parts. If response contains `pageTotal` parameter, additional requests will be performed to load the remaining pages. Starts from `0`.                                                                                                                                       |
+| `page`                           | <a id="p-page"></a>`number`<br> Page number. It can be used to load data by parts. If response contains `pageTotal` parameter, additional requests will be performed to load the remaining pages. Starts from `0`.                                                                                                                                               |
 
 **Response**
 ```typescript
@@ -329,7 +350,7 @@ All requests have `index` and `type` properties in the request body. There are 3
 | `page`                       | <a id="p-page-res"></a>`number` *optional*<br> Current page number. Starts from `0`.                                         |
 | `pageTotal`                  | <a id="p-page-total-res"></a>`number` *optional*<br> Total number of pages. It can be used to load members by parts.         |
 
-### 2.3.1. Example with one value
+### 2.4.1. Example with one value
 
 **Request**
 ```json
@@ -360,7 +381,7 @@ All requests have `index` and `type` properties in the request body. There are 3
 }
 ```
 
-### 2.3.2. Example with two values
+### 2.4.2. Example with two values
 
 **Request**
 ```json
@@ -397,7 +418,7 @@ All requests have `index` and `type` properties in the request body. There are 3
 }
 ```
 
-### 2.3.3. Example with a field in rows
+### 2.4.3. Example with a field in rows
 **Request**
 ```json
 {
@@ -448,7 +469,7 @@ All requests have `index` and `type` properties in the request body. There are 3
 }
 ```
 
-### 2.3.4. Example with fields in rows and columns
+### 2.4.4. Example with fields in rows and columns
 **Request**
 ```json
 {
@@ -548,7 +569,7 @@ All requests have `index` and `type` properties in the request body. There are 3
 }
 ```
 
-### 2.3.5. Example with exclude members filter
+### 2.4.5. Example with exclude members filter
 **Request**
 ```json
 {
@@ -576,7 +597,7 @@ All requests have `index` and `type` properties in the request body. There are 3
 Format is the same as above
 ```
 
-### 2.3.6. Example with include/exclude members filter on several fields
+### 2.4.6. Example with include/exclude members filter on several fields
 **Request**
 ```json
 {
@@ -609,7 +630,7 @@ Format is the same as above
 Format is the same as above
 ```
 
-### 2.3.7. Example with a conditional filter on labels for `string` field
+### 2.4.7. Example with a conditional filter on labels for `string` field
 **Request**
 ```json
 {
@@ -640,7 +661,7 @@ Format is the same as above
 Format is the same as above
 ```
 
-### 2.3.8. Example with a conditional filter on labels for `number` field
+### 2.4.8. Example with a conditional filter on labels for `number` field
 **Request**
 ```json
 {
@@ -671,7 +692,7 @@ Format is the same as above
 Format is the same as above
 ```
 
-### 2.3.9. Example with a conditional filter on dates for `date` field
+### 2.4.9. Example with a conditional filter on dates for `date` field
 **Request**
 ```json
 {
@@ -702,7 +723,7 @@ Format is the same as above
 Format is the same as above
 ```
 
-### 2.3.10. Example with a conditional filter on values
+### 2.4.10. Example with a conditional filter on values
 **Request**
 ```json
 {
@@ -737,7 +758,7 @@ Format is the same as above
 Format is the same as above
 ```
 
-## 2.4. Select request for flat table
+## 2.5. `/select` request for flat table
 
 **Request**
 ```typescript
@@ -771,17 +792,17 @@ Format is the same as above
     "page": number
 }
 ```
-| Parameters                | Description                                                                                                                                                                                                                                                                                                                                              |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `query`                   | `Object`<br> Query object.                                                                                                                                                                                                                                                                                                                               |
-| `query.fields`            | `Array`<br> Array of fields (columns) to include in the response.                                                                                                                                                                                                                                                                                        |
-| `query.fields.field`      | `string`<br> Field's unique name.                                                                                                                                                                                                                                                                                                                        |
-| `query.filter`            | `Array` *optional*<br> See [`query.filter`](#query-filter).                                                                                                                                                                                                                                                                                              |
-| `query.aggs`              | `Array` *optional*<br> Query column totals.                                                                                                                                                                                                                                                                                                              |
-| `query.aggs.values`       | `Array`<br> Columns to aggregate totals for.<br> Fields that have at least one supported aggregation defined in the schema can be selected for this part of the query.                                                                                                                                                                                                    |
-| `query.aggs.values.field` | `string`<br> Field's unique name.                                                                                                                                                                                                                                                                                                                        |
+| Parameters                | Description                                                                                                                                                                                                                                                                                                                                                      |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `query`                   | `Object`<br> Query object.                                                                                                                                                                                                                                                                                                                                       |
+| `query.fields`            | `Array`<br> Array of fields (columns) to include in the response.                                                                                                                                                                                                                                                                                                |
+| `query.fields.field`      | `string`<br> Field's unique name.                                                                                                                                                                                                                                                                                                                                |
+| `query.filter`            | `Array` *optional*<br> See [`query.filter`](#query-filter).                                                                                                                                                                                                                                                                                                      |
+| `query.aggs`              | `Array` *optional*<br> Query column totals.                                                                                                                                                                                                                                                                                                                      |
+| `query.aggs.values`       | `Array`<br> Columns to aggregate totals for.<br> Fields that have at least one supported aggregation defined in the schema can be selected for this part of the query.                                                                                                                                                                                           |
+| `query.aggs.values.field` | `string`<br> Field's unique name.                                                                                                                                                                                                                                                                                                                                |
 | `query.aggs.values.func`  | `string`<br> Aggregation function. Supported values include: `"sum"`, `"count"`, `"distinctcount"`, `"average"`, `"median"`, `"product"`, `"min"`, `"max"`, `"percent"`, `"percentofcolumn"`, `"percentofrow"`, `"index"`, `"stdevp"`, `"stdevs"`, `"none"`. For each field the list of supported aggregations is defined in the response to the fields request. |
-| `page`                    | `number`<br> Page number. See [`page`](#p-page).                                                                                                                                                                                                                                                                                                         |
+| `page`                    | `number`<br> Page number. See [`page`](#p-page).                                                                                                                                                                                                                                                                                                                 |
 
 **Response**
 ```typescript
@@ -816,7 +837,7 @@ Format is the same as above
 | `page`                       | `number` *optional*<br> Current page number. See [`page`](#p-page-res).               |
 | `pageTotal`                  | `number` *optional*<br> Total number of pages. See [`pageTotal`](#p-page-total-res).  |
 
-### 2.4.1. Example
+### 2.5.1. Example
 
 **Request**
 ```json
@@ -869,7 +890,7 @@ Format is the same as above
 }
 ```
 
-## 2.5. Select request for drill-through view
+## 2.6. `/select` request for drill-through view
 
 **Request**
 ```typescript
@@ -929,7 +950,7 @@ Format is the same as above
 | `page`         | `number` *optional*<br> Current page number. See [`page`](#p-page-res).               |
 | `pageTotal`    | `number` *optional*<br> Total number of pages. See [`pageTotal`](#p-page-res).        |
 
-### 2.5.1. Example
+### 2.6.1. Example
 
 **Request**
 ```json
