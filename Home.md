@@ -5,7 +5,7 @@ This API will work for projects with their own data access layer, where filterin
 - [Documentation](API-documentation)
 - [Quick start guide to custom data source API implementation](Quick-start-guide)
 - [Sample Node.js server](#sample-nodejs-server)
-- [Sample .NET Core server](#sample-net-code-server)
+- [Sample .NET Core server](#sample-net-core-server)
 
 ## Sample Node.js server
 
