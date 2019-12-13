@@ -4,9 +4,10 @@
   - [2.1. /handshake request](#21-handshake-request)
   - [2.2. /fields request](#22-fields-request)
   - [2.3. /members request](#23-members-request)
-    - [2.3.1. Example with a string field](#231-example-with-a-string-field)
-    - [2.3.2. Example with a number field](#232-example-with-a-number-field)
-    - [2.3.3. Example with a date field](#233-example-with-a-date-field)
+    - [2.3.1. FieldObject](#231-fieldobject)
+    - [2.3.2. Example with a string field](#232-example-with-a-string-field)
+    - [2.3.3. Example with a number field](#233-example-with-a-number-field)
+    - [2.3.4. Example with a date field](#234-example-with-a-date-field)
   - [2.4. /select request for pivot table](#24-select-request-for-pivot-table)
     - [2.4.1. Example with one value](#241-example-with-one-value)
     - [2.4.2. Example with two values](#242-example-with-two-values)
@@ -91,6 +92,7 @@ Any response (empty) is acceptable.
         "type": "string" | "number" | "date",
         "caption": string,
         "folder": string,
+        "interval": string,
         "aggregations": string[],
         "filters": boolean | {
             "members": boolean,
@@ -136,6 +138,7 @@ Any response (empty) is acceptable.
 | `fields.type`               | `string`<br> Field's type. Supported values are: `"string"`, `"number"`, `"date"`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `fields.caption`            | `string` *optional*<br> Field's caption that appears on the UI.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `fields.folder`             | `string` *optional*<br> Field's folder that is used to organize groups of fields in the Field List. Supports nesting via `/` (e.g. `"Folder/Subfolder"`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `fields.interval`           | `string` *optional*<br> A date's aggregation interval. If the field's `type` is `"date"`, this field can have an `interval` property defined in the schema that will be included in requests and can be used by the server to group dates.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `fields.aggregations`       | `string[]` *optional*<br> Array of supported aggregation functions for the field.<br> Supported values include: `"sum"`, `"count"`, `"distinctcount"`, `"average"`, `"median"`, `"product"`, `"min"`, `"max"`, `"percent"`, `"percentofcolumn"`, `"percentofrow"`, `"index"`, `"stdevp"`, `"stdevs"`, `"none"`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `fields.filters`            | `boolean \| Object` *optional*<br> Supported filters for the field. The filters are turned off by default if they are not defined in the root of the schema. The supported filters can be defined for each field individually. They can be enabled all at once by setting this property to `true`, or each filter type can be turned on separately.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `fields.filters.members`    | `boolean` *optional*<br> A configuration of an include/exclude members filter. If `true`, the members filter is enabled for the field in Flexmonster.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -172,13 +175,13 @@ Any response (empty) is acceptable.
 {
     "type": "members"
     "index": string,
-    "field": string,
+    "field": FieldObject,
     "page": number
 }
 ```
 | Parameters | Description                                                                                                                                                                                            |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `field`    | `string`<br> Field's unique name.                                                                                                                                                                      |
+| `field`    | [`FieldObject`](#fieldobject)                                                                                                                                                                          |
 | `page`     | `number`<br> Page number. It can be used to load members by parts. If the response contains `pageTotal` parameter, additional requests will be performed to load the remaining pages. Starts from `0`. |
 
 **Response**
@@ -202,13 +205,35 @@ Any response (empty) is acceptable.
 | `page`          | `number` *optional*<br> Current page number. Starts from `0`.                                                                                        |
 | `pageTotal`     | `number` *optional*<br> Total number of pages. It can be used to load members by parts.                                                              |
 
-### 2.3.1. Example with a `string` field
+<a id="fieldobject"></a>
+### 2.3.1. FieldObject
+
+An object that is widely used in requests and represents a field with its properties.
+
+**Request**
+```typescript
+{
+    "field": string,
+    "type": "string" | "number" | "date",
+    "interval": string
+}
+```
+| Parameters | Description                                                                                                                                                                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `field`    | `string`<br> Field's unique name.                                                                                                                                                                                                          |
+| `type`     | `string`<br> Field's type. Supported values are: `"string"`, `"number"`, `"date"`.                                                                                                                                                         |
+| `interval` | `string` *optional*<br> A date's aggregation interval. If the field's `type` is `"date"`, this field can have an `interval` property defined in the schema that will be included in requests and can be used by the server to group dates. |
+
+### 2.3.2. Example with a `string` field
 **Request**
 ```json
 {
     "index": "data-set-123",
     "type": "members",
-    "field": "city",
+    "field": {
+        "field": "city",
+        "type": "string"
+    },
     "page": 0
 }
 ```
@@ -223,13 +248,16 @@ Any response (empty) is acceptable.
 }
 ```
 
-### 2.3.2. Example with a `number` field
+### 2.3.3. Example with a `number` field
 **Request**
 ```json
 {
     "index": "data-set-123",
     "type": "members",
-    "field": "price",
+    "field": {
+        "field": "price",
+        "type": "number"
+    },
     "page": 0
 }
 ```
@@ -244,13 +272,16 @@ Any response (empty) is acceptable.
 }
 ```
 
-### 2.3.3. Example with a `date` field
+### 2.3.4. Example with a `date` field
 **Request**
 ```json
 {
     "index": "data-set-123",
     "type": "members",
-    "field": "order_date",
+    "field": {
+        "field": "order_date",
+        "type": "date"
+    },
     "page": 0
 }
 ```
@@ -275,24 +306,23 @@ Any response (empty) is acceptable.
     "query": {
         "aggs": {
             "values"[]: {
-                "field": string,
+                "field": FieldObject,
                 "func": string
             },
             "by": {
-                "rows": string[],
-                "cols": string[]
+                "rows": FieldObject[],
+                "cols": FieldObject[]
             }
         },
         "filter"[]: {
-            "field": string,
-            "fieldType": "string" | "number" | "date",
+            "field": FieldObject,
             "include": string[] | number[],
             "exclude": string[] | number[],
             "query": {
                 (condition): string | number | string[] | number[]
             },
             "value": {
-                "field": string,
+                "field": FieldObject,
                 "func": string
             }
         }
@@ -305,20 +335,19 @@ Any response (empty) is acceptable.
 | `query`                          | `Object`<br> Query object.                                                                                                                                                                                                                                                                                                                                       |
 | `query.aggs`                     | `Object`<br> Query aggregations.<br> The part of query that specifies what data should be aggregated and how.                                                                                                                                                                                                                                                    |
 | `query.aggs.values`              | `Array`<br> Values to aggregate.<br> Fields that have at least one supported aggregation defined in the schema can be selected for the query as values.                                                                                                                                                                                                          |
-| `query.aggs.values.field`        | `string`<br> Field's unique name.                                                                                                                                                                                                                                                                                                                                |
+| `query.aggs.values.field`        | [`FieldObject`](#fieldobject)                                                                                                                                                                                                                                                                                                                                    |
 | `query.aggs.values.func`         | `string`<br> Aggregation function. Supported values include: `"sum"`, `"count"`, `"distinctcount"`, `"average"`, `"median"`, `"product"`, `"min"`, `"max"`, `"percent"`, `"percentofcolumn"`, `"percentofrow"`, `"index"`, `"stdevp"`, `"stdevs"`, `"none"`. For each field the list of supported aggregations is defined in the response to the fields request. |
 | `query.aggs.by`                  | `Object`<br> Fields to aggregate by.                                                                                                                                                                                                                                                                                                                             |
-| `query.aggs.by.rows`             | `string[]`<br> Field unique names in rows.                                                                                                                                                                                                                                                                                                                       |
-| `query.aggs.by.cols`             | `string[]`<br> Field unique names in columns.                                                                                                                                                                                                                                                                                                                    |
+| `query.aggs.by.rows`             | [`FieldObject`](#fieldobject)`[]`<br> Fields in rows.                                                                                                                                                                                                                                                                                                            |
+| `query.aggs.by.cols`             | [`FieldObject`](#fieldobject)`[]`<br> Fields in columns.                                                                                                                                                                                                                                                                                                         |
 | `query.filter`                   | <a id="query-filter"></a>`Array` *optional*<br> Query filters.<br> The part of query that specifies what filters should be applied.<br> Each field with filter is represented by a separate object.                                                                                                                                                              |
-| `query.filter.field`             | `string`<br> Field's unique name to apply filter to.                                                                                                                                                                                                                                                                                                             |
-| `query.filter.fieldType`         | `string`<br> Field's type.                                                                                                                                                                                                                                                                                                                                       |
+| `query.filter.field`             | [`FieldObject`](#fieldobject)<br> The field to apply filter to.                                                                                                                                                                                                                                                                                                  |
 | `query.filter.include`           | `string[] \| number[]`<br> Field members to include. For `string` field type it is `string[]`. For `number` and `date` field types it is `number[]`.                                                                                                                                                                                                             |
 | `query.filter.exclude`           | `string[] \| number[]`<br> Field members to exclude. For `string` field type it is `string[]`. For `number` and `date` field types it is `number[]`.                                                                                                                                                                                                             |
 | `query.filter.query`             | `Object`<br> Conditional filter.                                                                                                                                                                                                                                                                                                                                 |
 | `query.filter.query.(condition)` | `string \| number \| string[] \| number[]`<br> ***(condition)*** - condition to apply (e.g. `greater`, `less`). <br> Value for the condition.                                                                                                                                                                                                                    |
 | `query.filter.value`             | `Object`<br> Value to apply a conditional filter to.                                                                                                                                                                                                                                                                                                             |
-| `query.filter.value.field`       | `string`<br> Field's unique name.                                                                                                                                                                                                                                                                                                                                |
+| `query.filter.value.field`       | [`FieldObject`](#fieldobject)                                                                                                                                                                                                                                                                                                                                    |
 | `query.filter.value.func`        | `string`<br> Aggregation function. Supported values include: `"sum"`, `"count"`, `"distinctcount"`, `"average"`, `"median"`, `"product"`, `"min"`, `"max"`, `"percent"`, `"percentofcolumn"`, `"percentofrow"`, `"index"`, `"stdevp"`, `"stdevs"`, `"none"`. For each field the list of supported aggregations is defined in the response to the fields request. |
 | `page`                           | <a id="p-page"></a>`number`<br> Page number. It can be used to load data by parts. If response contains `pageTotal` parameter, additional requests will be performed to load the remaining pages. Starts from `0`.                                                                                                                                               |
 
@@ -361,7 +390,10 @@ Any response (empty) is acceptable.
         "aggs": {
             "values": [{
                 "func": "sum",
-                "field": "price"
+                "field": {
+                    "field": "price",
+                    "type": "number"
+                }
             }]
         }
     },
@@ -392,10 +424,16 @@ Any response (empty) is acceptable.
         "aggs": {
             "values": [{
                 "func": "sum", 
-                "field": "price"
+                "field": {
+                    "field": "price",
+                    "type": "number"
+                }
             }, {
                 "func": "sum", 
-                "field": "quantity"
+                "field": {
+                    "field": "quantity",
+                    "type": "number"
+                }
             }]
         }
     },
@@ -428,10 +466,16 @@ Any response (empty) is acceptable.
         "aggs": {
             "values": [{
                 "func": "sum", 
-                "field": "price"
+                "field": {
+                    "field": "price",
+                    "type": "number"
+                }
             }],
             "by": {
-                "rows": ["city"]
+                "rows": [{
+                    "field": "city",
+                    "type": "string"
+                }]
             }
         }
     },
@@ -479,11 +523,20 @@ Any response (empty) is acceptable.
         "aggs": {
             "values": [{
                 "func": "sum", 
-                "field": "price"
+                "field": {
+                    "field": "price",
+                    "type": "number"
+                }
             }],
             "by": {
-                "rows": ["city"],
-                "cols": ["color"]
+                "rows": [{
+                    "field": "city",
+                    "type": "string"
+                }],
+                "cols": [{
+                    "field": "color",
+                    "type": "string"
+                }]
             }
         }
     },
@@ -583,10 +636,16 @@ Any response (empty) is acceptable.
         "aggs": {
             "values": [{
                 "func": "sum",
-                "field": "price"
+                "field": {
+                    "field": "price",
+                    "type": "number"
+                }
             }],
             "by": {
-                "rows": ["city"]
+                "rows": [{
+                    "field": "city",
+                    "type": "string"
+                }]
             }
         }
     }
@@ -605,21 +664,33 @@ Format is the same as above
     "type": "select",
     "query": {
         "filter": [{
-                "field": "color",
+                "field": {
+                    "field": "color",
+                    "type": "string"
+                },
                 "include": ["blue"]
             },
             {
-                "field": "city",
+                "field": {
+                    "field": "city",
+                    "type": "string"
+                },
                 "exclude": ["New York", "Montreal"]
             }
         ],
         "aggs": {
             "values": [{
                 "func": "sum",
-                "field": "price"
+                "field": {
+                    "field": "price",
+                    "type": "number"
+                }
             }],
             "by": {
-                "rows": ["city"]
+                "rows": [{
+                    "field": "city",
+                    "type": "string"
+                }]
             }
         }
     }
@@ -638,8 +709,10 @@ Format is the same as above
     "type": "select",
     "query": {
         "filter": [{
-            "field": "city",
-            "fieldType": "string",
+            "field": {
+                "field": "city",
+                "type": "string"
+            },
             "query": {
                 "begin": "toro"
             }
@@ -647,10 +720,16 @@ Format is the same as above
         "aggs": {
             "values": [{
                 "func": "sum",
-                "field": "price"
+                "field": {
+                    "field": "price",
+                    "type": "number"
+                }
             }],
             "by": {
-                "rows": ["city"]
+                "rows": [{
+                    "field": "city",
+                    "type": "string"
+                }]
             }
         }
     }
@@ -669,8 +748,10 @@ Format is the same as above
     "type": "select",
     "query": {
         "filter": [{
-            "field": "quantity",
-            "fieldType": "number",
+            "field": {
+                "field": "quantity",
+                "type": "number"
+            },
             "query": {
                 "greater": 2
             }
@@ -678,10 +759,16 @@ Format is the same as above
         "aggs": {
             "values": [{
                 "func": "sum",
-                "field": "price"
+                "field": {
+                    "field": "price",
+                    "type": "number"
+                }
             }],
             "by": {
-                "rows": ["quantity"]
+                "rows": [{
+                    "field": "quantity",
+                    "type": "number"
+                }]
             }
         }
     }
@@ -700,8 +787,10 @@ Format is the same as above
     "type": "select",
     "query": {
         "filter": [{
-            "field": "order_date",
-            "fieldType": "date",
+            "field": {
+                "field": "order_date",
+                "type": "date"
+            },
             "query": {
                 "equal": 1564617600000
             }
@@ -709,10 +798,16 @@ Format is the same as above
         "aggs": {
             "values": [{
                 "func": "sum",
-                "field": "price"
+                "field": {
+                    "field": "price",
+                    "type": "number"
+                }
             }],
             "by": {
-                "rows": ["order_date"]
+                "rows": [{
+                    "field": "order_date",
+                    "type": "date"
+                }]
             }
         }
     }
@@ -731,23 +826,34 @@ Format is the same as above
     "type": "select",
     "query": {
         "filter": [{
-            "field": "city",
-            "fieldType": "string",
+            "field": {
+                "field": "city",
+                "type": "string"
+            },
             "query": {
                 "top": 3
             },
             "value": {
                 "func": "sum",
-                "field": "price"
+                "field": {
+                    "field": "price",
+                    "type": "number"
+                }
             }
         }],
         "aggs": {
             "values": [{
                 "func": "sum",
-                "field": "price"
+                "field": {
+                    "field": "price",
+                    "type": "number"
+                }
             }],
             "by": {
-                "rows": ["city"]
+                "rows": [{
+                    "field": "city",
+                    "type": "string"
+                }]
             }
         }
     }
@@ -766,25 +872,22 @@ Format is the same as above
     "type": "select"
     "index": string,
     "query": {
-        "fields"[]: {
-            "field": string
-        },
+        "fields": FieldObject[],
         "filter"[]: {
-            "field": string,
-            "fieldType": "string" | "number" | "date",
+            "field": FieldObject,
             "include": string[] | number[],
             "exclude": string[] | number[],
             "query": {
                 (condition): string | number | string[] | number[]
             },
             "value": {
-                "field": string,
+                "field": FieldObject,
                 "func": string
             }
         },
         "aggs": {
             "values"[]: {
-                "field": string,
+                "field": FieldObject,
                 "func": string
             }
         }
@@ -795,12 +898,11 @@ Format is the same as above
 | Parameters                | Description                                                                                                                                                                                                                                                                                                                                                      |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `query`                   | `Object`<br> Query object.                                                                                                                                                                                                                                                                                                                                       |
-| `query.fields`            | `Array`<br> Array of fields (columns) to include in the response.                                                                                                                                                                                                                                                                                                |
-| `query.fields.field`      | `string`<br> Field's unique name.                                                                                                                                                                                                                                                                                                                                |
+| `query.fields`            | [`FieldObject`](#fieldobject)`[]`<br> Array of fields (columns) to include in the response.                                                                                                                                                                                                                                                                      |
 | `query.filter`            | `Array` *optional*<br> See [`query.filter`](#query-filter).                                                                                                                                                                                                                                                                                                      |
 | `query.aggs`              | `Array` *optional*<br> Query column totals.                                                                                                                                                                                                                                                                                                                      |
 | `query.aggs.values`       | `Array`<br> Columns to aggregate totals for.<br> Fields that have at least one supported aggregation defined in the schema can be selected for this part of the query.                                                                                                                                                                                           |
-| `query.aggs.values.field` | `string`<br> Field's unique name.                                                                                                                                                                                                                                                                                                                                |
+| `query.aggs.values.field` | [`FieldObject`](#fieldobject)                                                                                                                                                                                                                                                                                                                                    |
 | `query.aggs.values.func`  | `string`<br> Aggregation function. Supported values include: `"sum"`, `"count"`, `"distinctcount"`, `"average"`, `"median"`, `"product"`, `"min"`, `"max"`, `"percent"`, `"percentofcolumn"`, `"percentofrow"`, `"index"`, `"stdevp"`, `"stdevs"`, `"none"`. For each field the list of supported aggregations is defined in the response to the fields request. |
 | `page`                    | `number`<br> Page number. See [`page`](#p-page).                                                                                                                                                                                                                                                                                                                 |
 
@@ -846,18 +948,36 @@ Format is the same as above
     "type": "select",
     "query": {
         "fields": [
-            { "field": "country" },
-            { "field": "city" },
-            { "field": "price" },
-            { "field": "quantity" }
+            {
+                "field": "country",
+                "type": "string"
+            },
+            {
+                "field": "city",
+                "type": "string"
+            },
+            {
+                "field": "price",
+                "type": "number"
+            },
+            {
+                "field": "quantity",
+                "type": "number"
+            }
         ],
         "aggs": {
             "values": [{
                 "func": "sum", 
-                "field": "price"
+                "field": {
+                    "field": "price",
+                    "type": "number"
+                }
             }, {
                 "func": "sum", 
-                "field": "quantity"
+                "field": {
+                    "field": "quantity",
+                    "type": "number"
+                }
             }]
         }
     },
@@ -898,19 +1018,16 @@ Format is the same as above
     "type": "select"
     "index": string,
     "query": {
-        "fields"[]: {
-            "field": string
-        },
+        "fields": FieldObject[],
         "filter"[]: {
-            "field": string,
-            "fieldType": "string" | "number" | "date",
+            "field": FieldObject,
             "include": string[] | number[],
             "exclude": string[] | number[],
             "query": {
                 (condition): string | number | string[] | number[]
             },
             "value": {
-                "field": string,
+                "field": FieldObject,
                 "func": string
             }
         },
@@ -919,14 +1036,13 @@ Format is the same as above
     "page": number
 }
 ```
-| Parameters           | Description                                                                                                                        |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `query`              | `Object`<br> Query object.                                                                                                         |
-| `query.fields`       | `Array`<br> Array of fields (columns) to include in the response.                                                                  |
-| `query.fields.field` | `string`<br> Field's unique name.                                                                                                  |
-| `query.filter`       | `Array`<br> See [`query.filter`](#query-filter).                                                                                   |
-| `query.limit`        | `number`<br> The maximum number of records that should be included in the response. Сonfigurable on the client. Default is `1000`. |
-| `page`               | `number`<br> Page number. See [`page`](#p-page).                                                                                   |
+| Parameters     | Description                                                                                                                        |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `query`        | `Object`<br> Query object.                                                                                                         |
+| `query.fields` | [`FieldObject`](#fieldobject)`[]`<br> Array of fields (columns) to include in the response.                                        |
+| `query.filter` | `Array`<br> See [`query.filter`](#query-filter).                                                                                   |
+| `query.limit`  | `number`<br> The maximum number of records that should be included in the response. Сonfigurable on the client. Default is `1000`. |
+| `page`         | `number`<br> Page number. See [`page`](#p-page).                                                                                   |
 
 **Response**
 ```typescript
@@ -959,13 +1075,28 @@ Format is the same as above
     "type": "select",
     "query": {
         "fields": [
-            { "field": "country" },
-            { "field": "city" },
-            { "field": "price" },
-            { "field": "quantity" }
+            {
+                "field": "country",
+                "type": "string"
+            },
+            {
+                "field": "city",
+                "type": "string"
+            },
+            {
+                "field": "price",
+                "type": "number"
+            },
+            {
+                "field": "quantity",
+                "type": "number"
+            }
         ],
         "filter": {
-            "field": "country", 
+            "field": {
+                "field": "country",
+                "type": "string"
+            }, 
             "include": ["Canada"]
         },
         "limit": 1000

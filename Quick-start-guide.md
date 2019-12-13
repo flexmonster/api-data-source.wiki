@@ -80,12 +80,12 @@ In this step handling of the `query.aggs` part of the request should be implemen
     "query": {
         "aggs": {
             "values"[]: {
-                "field": string,
+                "field": FieldObject,
                 "func": string
             },
             "by": {
-                "rows": string[],
-                "cols": string[]
+                "rows": FieldObject[],
+                "cols": FieldObject[]
             }
         }
     }
