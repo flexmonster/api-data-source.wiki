@@ -35,7 +35,7 @@ All requests have `index` and `type` properties in the request body. There are 4
 - `<url>/members` - request for all members of the field,
 - `<url>/select` - request for data.
 
-It is a good idea to check our [sample Node.js server](/flexmonster/api-data-source/wiki#sample-nodejs-server) that implements Flexmonster's custom data source API for an example implementation.
+It is a good idea to check our [sample Node.js server](/flexmonster/api-data-source/wiki#sample-nodejs-server) or [sample .NET Core server](/flexmonster/api-data-source/wiki#sample-net-core-server) that implements Flexmonster's custom data source API for an example implementation.
 
 ## Step 3. Handle the first (handshake) request
 
