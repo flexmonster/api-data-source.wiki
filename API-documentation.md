@@ -31,7 +31,7 @@ In order to connect to your custom data source API, you need to configure Flexmo
 ```typescript
 "report": {
     "dataSource": {
-        "dataSourceType": "api",
+        "type": "api",
         "url": "http://localhost:3400",
         "index": "data-set-123"
     }
@@ -39,8 +39,8 @@ In order to connect to your custom data source API, you need to configure Flexmo
 ```
 | Prameters        | Description                                                            |
 | ---------------- | ---------------------------------------------------------------------- |
-| `dataSourceType` | `string`<br> Type of the data source. Should be `"api"`.               |
-| `url`            | `string`<br> API endpoint.                                             |
+| `type`           | `string`<br> Type of the data source. Should be `"api"`.               |
+| `url`            | `string`<br> A base URL to API endpoints.                              |
 | `index`          | `string`<br> Data set identificator.                                   |
 | `requestHeaders` | `Object` *optional*<br> Additional custom headers in key-value format. |
 
@@ -48,15 +48,15 @@ In order to connect to your custom data source API, you need to configure Flexmo
 
 Flexmonster sends a sequence of POST requests to the API endpoints in JSON format.
 
-All requests have `index` and `type` properties in the request body. There are 4 types of requests that can be distinguished by URL path and `type` value: 
-- `<url>/handshake` - *(optional)* the first (handshake) request to establish connection between client and server sides,
+All requests have `index` and `type` properties in the request body. There are 4 types of requests that can be distinguished by the URL path and `type` value:
+- `<url>/handshake` - *(optional)* the first (handshake) request to establish a connection between the client and server sides,
 - `<url>/fields` - request for all fields with their types (i.e., meta object or schema),
 - `<url>/members` - request for all members of the field,
 - `<url>/select` - request for data.
 
 ## 2.1. `/handshake` request
 
-It is an optional request to establish connection between client and server sides. It sends the version of the client side component and expects any (empty) response in return. 
+It is an optional request to establish a connection between tje client and server sides. It sends the version of the client side component and expects any (empty) response in return.
 
 **Request**
 ```typescript
