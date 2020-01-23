@@ -51,13 +51,13 @@ Flexmonster sends a sequence of POST requests to the API endpoints in JSON forma
 
 All requests have `index` and `type` properties in the request body. There are 4 types of requests that can be distinguished by the URL path and `type` value:
 - `<url>/handshake` - *(optional)* the first (handshake) request to establish a connection between the client and server sides,
-- `<url>/fields` - request for all fields with their types (i.e., meta object or schema),
+- `<url>/fields` - request for all fields with their types (i.e., meta-object or schema),
 - `<url>/members` - request for all members of the field,
 - `<url>/select` - request for data.
 
 ## 2.1. `/handshake` request
 
-It is an optional request to establish a connection between tje client and server sides. It sends the version of the client side component and expects any (empty) response in return.
+It is an optional request to establish a connection between the client and server sides. It sends the version of the client-side component and expects any (empty) response in return.
 
 **Request**
 ```typescript
@@ -68,7 +68,7 @@ It is an optional request to establish a connection between tje client and serve
 ```
 | Parameters | Description                                                                             |
 | ---------- | --------------------------------------------------------------------------------------- |
-| `version`  | `string`<br> The version of the clinet side component that is connecting to the server. |
+| `version`  | `string`<br> The version of the client-side component that is connecting to the server. |
 
 **Response**
 
